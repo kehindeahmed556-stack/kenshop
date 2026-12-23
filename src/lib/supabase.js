@@ -15,12 +15,19 @@ if (!isConfigured) {
     'The app will render but data features will not work.',
     'color: orange; font-weight: bold'
   )
+} else {
+  console.log('%c[Kenshop] Supabase configured:', 'color: green; font-weight: bold', supabaseUrl)
 }
 
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
+  },
+  realtime: {
+    params: {
+      eventsPerSecond: 10,
+    },
   },
 })
 

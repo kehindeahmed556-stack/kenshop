@@ -57,19 +57,35 @@ export function AuthProvider({ children }) {
   }
 
   async function signUp(email, password, fullName) {
-    const { data, error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: { data: { full_name: fullName } },
-    })
-    if (error) throw error
-    return data
+    try {
+      const { data, error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: { data: { full_name: fullName } },
+      })
+      if (error) {
+        console.error('[Auth Error]', error)
+        throw error
+      }
+      return data
+    } catch (err) {
+      console.error('[SignUp Failed]', err.message || err)
+      throw err
+    }
   }
 
   async function signIn(email, password) {
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password })
-    if (error) throw error
-    return data
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password })
+      if (error) {
+        console.error('[Auth Error]', error)
+        throw error
+      }
+      return data
+    } catch (err) {
+      console.error('[SignIn Failed]', err.message || err)
+      throw err
+    }
   }
 
   async function signInWithGoogle() {
