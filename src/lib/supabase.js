@@ -8,6 +8,15 @@ const isConfigured =
   import.meta.env.VITE_SUPABASE_ANON_KEY &&
   !import.meta.env.VITE_SUPABASE_URL.includes('placeholder')
 
+// Debug: log what we're using
+if (typeof window !== 'undefined') {
+  window.__KENSHOP_DEBUG = {
+    supabaseUrl: supabaseUrl.substring(0, 30) + '...',
+    supabaseAnonKeyPrefix: supabaseAnonKey.substring(0, 20) + '...',
+    isConfigured,
+  }
+}
+
 if (!isConfigured) {
   console.warn(
     '%c[Kenshop] Supabase is not configured.\n' +
