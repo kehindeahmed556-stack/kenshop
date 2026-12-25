@@ -19,6 +19,26 @@ if (!isConfigured) {
   console.log('%c[Kenshop] Supabase configured:', 'color: green; font-weight: bold', supabaseUrl)
 }
 
+// Custom fetch with retry logic for transient failures
+const fetchWithRetry = async (url, options = {}, retries = 3, delay = 1000) => {
+  for (let i = 0; i < retries; i++) {
+    try {
+      console.log(`[Supabase] Fetch attempt ${i + 1}/${retries}:`, url)
+      const response = await fetch(url, options)
+      console.log(`[Supabase] Fetch succeeded (${response.status}):`, url)
+      return response
+    } catch (error) {
+      console.error(`[Supabase] Fetch attempt ${i + 1}/${retries} failed:`, error.message)
+      if (i < retries - 1) {
+        console.log(`[Supabase] Retrying in ${delay}ms...`)
+        await new Promise(resolve => setTimeout(resolve, delay))
+      } else {
+        throw error
+      }
+    }
+  }
+}
+
 export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
   auth: {
     persistSession: true,
@@ -35,6 +55,7 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     headers: {
       'X-Client-Info': 'kenshop/1.0.0',
     },
+    fetch: fetchWithRetry,
   },
 })
 
