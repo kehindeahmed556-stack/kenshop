@@ -24,11 +24,28 @@ const fetchWithRetry = async (url, options = {}, retries = 3, delay = 1000) => {
   for (let i = 0; i < retries; i++) {
     try {
       console.log(`[Supabase] Fetch attempt ${i + 1}/${retries}:`, url)
-      const response = await fetch(url, options)
-      console.log(`[Supabase] Fetch succeeded (${response.status}):`, url)
-      return response
+      
+      // Add timeout to prevent hanging
+      const controller = new AbortController()
+      const timeoutId = setTimeout(() => controller.abort(), 10000) // 10s timeout
+      
+      try {
+        const response = await fetch(url, {
+          ...options,
+          signal: controller.signal,
+        })
+        clearTimeout(timeoutId)
+        console.log(`[Supabase] Fetch succeeded (${response.status}):`, url)
+        return response
+      } finally {
+        clearTimeout(timeoutId)
+      }
     } catch (error) {
-      console.error(`[Supabase] Fetch attempt ${i + 1}/${retries} failed:`, error.message)
+      console.error(`[Supabase] Fetch attempt ${i + 1}/${retries} failed:`, {
+        message: error.message,
+        name: error.name,
+        url,
+      })
       if (i < retries - 1) {
         console.log(`[Supabase] Retrying in ${delay}ms...`)
         await new Promise(resolve => setTimeout(resolve, delay))
@@ -44,7 +61,8 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     persistSession: true,
     autoRefreshToken: true,
     detectSessionInUrl: true,
-    flowType: 'pkce',
+    // Try implicit flow instead of PKCE for compatibility
+    flowType: 'implicit',
   },
   realtime: {
     params: {
